@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Keep only FontAwesome CSS + Webfonts used by Vite; exclude unused massive raw SVG/JS/SCSS folders
+fontawesome-free-7.1.0-web/svgs/
+fontawesome-free-7.1.0-web/svgs-full/
+fontawesome-free-7.1.0-web/sprites/
+fontawesome-free-7.1.0-web/sprites-full/
+fontawesome-free-7.1.0-web/js/
+fontawesome-free-7.1.0-web/scss/
+fontawesome-free-7.1.0-web/metadata/

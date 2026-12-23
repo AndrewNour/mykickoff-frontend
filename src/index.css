@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light Mode — Midnight Broadcast (WCAG AA compliant from Page 2) */
+  --color-bg: 244 246 250;          /* #f4f6fa */
+  --color-card: 255 255 255;        /* #ffffff */
+  --color-card-hover: 248 250 252;  /* #f8fafc */
+  --color-text: 15 23 42;           /* #0f172a */
+  --color-text-muted: 100 116 139;  /* #64748b */
+  --color-primary: 37 99 235;       /* #2563eb */
+  --color-live: 101 163 13;         /* #65a30d */
+  --color-border: 226 232 240;      /* #e2e8f0 */
+  --color-skeleton-base: #e2e8f0;
+  --color-skeleton-shine: #f1f5f9;
+}
+
+.dark {
+  /* Dark Mode — Midnight Broadcast OLED (Page 2 exact tokens) */
+  --color-bg: 11 14 20;             /* #0b0e14 */
+  --color-card: 21 26 36;           /* #151a24 */
+  --color-card-hover: 28 35 49;     /* #1c2331 */
+  --color-text: 241 245 249;        /* #f1f5f9 */
+  --color-text-muted: 148 163 184;  /* #94a3b8 */
+  --color-primary: 59 130 246;      /* #3b82f6 */
+  --color-live: 132 204 22;         /* #84cc16 */
+  --color-border: 38 48 66;         /* #263042 */
+  --color-skeleton-base: #1c2433;
+  --color-skeleton-shine: #283347;
+}
+
+html {
+  background-color: rgb(var(--color-bg));
+  color: rgb(var(--color-text));
+}
+
+html[dir='rtl'] body {
+  font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+}
+
+html[dir='ltr'] body {
+  font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Midnight Broadcast Skeleton Shimmer */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-skeleton-base) 25%,
+    var(--color-skeleton-shine) 50%,
+    var(--color-skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-border));
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-primary));
+}

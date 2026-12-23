@@ -1,0 +1,17 @@
+{
+  "name": "MyKickOff — Midnight Broadcast",
+  "short_name": "MyKickOff",
+  "description": "Real-time football scores, VAR tracker, player analytics, and live draws.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [
+    {
+      "src": "/mk-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
