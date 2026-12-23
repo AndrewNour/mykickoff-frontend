@@ -84,6 +84,14 @@ export interface PlayerMatchStat {
     saves: number;
     yellowCards: number;
     redCards: number;
+    touches?: number;
+    passesFinalThird?: number;
+    longBalls?: number;
+    clearances?: number;
+    recoveries?: number;
+    foulsWon?: number;
+    foulsCommitted?: number;
+    xgotPrevented?: number;
   };
   heatmap: { x: number; y: number; value: number }[];
 }
@@ -185,6 +193,30 @@ export interface MatchItem {
   }[];
   aiPrediction: { homeWin: number; draw: number; awayWin: number; suggestedScore: string; factorsAr: string[]; factorsEn: string[] };
   crowdVotes: { home: number; draw: number; away: number };
+  overUnderPoll?: {
+    titleAr: string;
+    titleEn: string;
+    totalVotes: number;
+    underPct: number;
+    overPct: number;
+    underVotes: number;
+    overVotes: number;
+  };
+  actualPlayTime?: {
+    titleAr: string;
+    titleEn: string;
+    actualLabelAr: string;
+    totalLabelAr: string;
+    activePct: number;
+  };
+  keyLeaders?: {
+    categoryAr: string;
+    categoryEn: string;
+    homePlayer: { playerId?: string; nameAr: string; nameEn: string; photoUrl?: string; statLabel: string; statValue: string };
+    awayPlayer: { playerId?: string; nameAr: string; nameEn: string; photoUrl?: string; statLabel: string; statValue: string };
+  }[];
+  preMatchFacts?: { icon: string; textAr: string; textEn: string }[];
+  matchRecap?: { articleId?: string; headline: string; description: string; publishedAt?: string };
   absences: AbsenceItem[];
   varEvents: VarEvent[];
 }

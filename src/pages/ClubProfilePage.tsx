@@ -23,7 +23,18 @@ export const ClubProfilePage: React.FC = () => {
 
   if (isLoading || !data?.club) return <ClubProfileSkeleton />;
 
-  const club: ClubProfile = data.club;
+  const club: ClubProfile & {
+    squadAnalytics?: {
+      squadSize: number;
+      avgAge: number;
+      foreignPlayersCount: number;
+      totalMarketValueEur: number;
+      topValuable: any[];
+    };
+  } = data.club;
+  const analytics = club.squadAnalytics;
+  const formatEurClub = (v: number) =>
+    v >= 1_000_000_000 ? `€${(v / 1_000_000_000).toFixed(2)}B` : v >= 1_000_000 ? `€${(v / 1_000_000).toFixed(1)}M` : v > 0 ? `€${Math.round(v / 1000)}K` : '—';
   const matches = data.matches || [];
   const name = lang === 'ar' ? club.nameAr : club.nameEn;
   const isFav = favoriteTeams.includes(club._id);
@@ -117,6 +128,48 @@ export const ClubProfilePage: React.FC = () => {
           </a>
         </div>
       </div>
+
+      {/* Squad Financial & Age Analytics Strip */}
+      {analytics && analytics.squadSize > 0 && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-[11px] text-muted flex items-center gap-1.5">
+              <i className="fa-solid fa-users text-primary" />
+              <span>{lang === 'ar' ? 'حجم القائمة' : 'Squad Size'}</span>
+            </div>
+            <div className="text-xl font-black text-ink mt-1">
+              {analytics.squadSize} {lang === 'ar' ? 'لاعب' : 'Players'}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-[11px] text-muted flex items-center gap-1.5">
+              <i className="fa-solid fa-cake-candles text-live" />
+              <span>{lang === 'ar' ? 'متوسط الأعمار' : 'Average Age'}</span>
+            </div>
+            <div className="text-xl font-black text-live mt-1">
+              {analytics.avgAge > 0 ? `${analytics.avgAge} ${lang === 'ar' ? 'سنة' : 'yrs'}` : '—'}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-[11px] text-muted flex items-center gap-1.5">
+              <i className="fa-solid fa-earth-americas text-amber-400" />
+              <span>{lang === 'ar' ? 'المحترفون الأجانب' : 'Foreign Players'}</span>
+            </div>
+            <div className="text-xl font-black text-ink mt-1">{analytics.foreignPlayersCount}</div>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-[11px] text-muted flex items-center gap-1.5">
+              <i className="fa-solid fa-sack-dollar text-live" />
+              <span>{lang === 'ar' ? 'القيمة السوقية / البطولات' : 'Squad Value / Trophies'}</span>
+            </div>
+            <div className="text-xl font-black text-primary mt-1">
+              {analytics.totalMarketValueEur > 0
+                ? formatEurClub(analytics.totalMarketValueEur)
+                : `${(club.trophies || []).reduce((acc, tr) => acc + (tr.count || 1), 0)} ${lang === 'ar' ? 'بطولة' : 'Titles'}`}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Squad By Position */}
@@ -229,6 +282,38 @@ export const ClubProfilePage: React.FC = () => {
                 </div>
               </div>
             </Link>
+          )}
+
+          {/* Top Most Valuable Players Widget */}
+          {(analytics?.topValuable?.length || 0) > 0 && (
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+              <h2 className="text-sm font-extrabold text-ink flex items-center gap-2">
+                <i className="fa-solid fa-sack-dollar text-live" />
+                <span>{lang === 'ar' ? 'أغلى لاعبي النادي' : 'Most Valuable Players'}</span>
+              </h2>
+              <div className="space-y-2">
+                {analytics!.topValuable.map((vp: any) => (
+                  <Link
+                    key={vp._id}
+                    to={`/players/${vp._id}`}
+                    className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-bg border border-border hover:border-live transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <LogoImage src={vp.photoUrl} alt={vp.fullNameEn} size={32} rounded />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-ink truncate">
+                          {lang === 'ar' ? vp.fullNameAr : vp.fullNameEn}
+                        </div>
+                        <div className="text-[10px] text-muted">{vp.position}</div>
+                      </div>
+                    </div>
+                    <span className="text-xs font-black text-live tabular-nums shrink-0">
+                      {formatEurClub(vp.marketValueEur)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Club Trophies & Winning Seasons */}

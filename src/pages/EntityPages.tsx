@@ -19,6 +19,7 @@ export const CoachProfilePage: React.FC = () => {
   const { t } = useTranslation();
   const { lang } = usePrefsStore();
   const [selectedSeason, setSelectedSeason] = useState<string>('ALL');
+  const [coachTrophyTab, setCoachTrophyTab] = useState<'team' | 'individual'>('team');
 
   const { data, isLoading } = useQuery({
     queryKey: ['coach', id],
@@ -126,26 +127,81 @@ export const CoachProfilePage: React.FC = () => {
           )}
         </div>
 
-        {/* Fixed Label: بطولات المدرب (NOT بطولات اللاعب!) */}
+        {/* Coach Honours Split cleanly into Team Trophies + Individual Coach Awards! */}
         <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
-          <h2 className="text-sm font-extrabold text-ink flex items-center gap-2">
-            <i className="fa-solid fa-trophy text-amber-400" />
-            <span>{lang === 'ar' ? 'بطولات المدرب' : 'Manager Trophies'}</span>
-          </h2>
-          {!(c.trophies?.length) ? (
-            <p className="text-xs text-muted">{lang === 'ar' ? 'لا توجد بطولات مسجلة بعد' : 'No trophies recorded yet'}</p>
-          ) : (
-            <div className="space-y-2">
-              {c.trophies.map((tr: any, idx: number) => (
-                <div key={idx} className="p-2.5 rounded-xl bg-bg border border-border text-xs">
-                  <div className="font-bold text-ink">{lang === 'ar' ? tr.nameAr : tr.nameEn}</div>
-                  <div className="text-muted mt-0.5">
-                    {lang === 'ar' ? tr.clubAr : tr.clubEn} • <span className="text-live font-bold">{tr.season}</span>
-                  </div>
-                </div>
-              ))}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-extrabold text-ink flex items-center gap-2">
+              <i className="fa-solid fa-trophy text-amber-400" />
+              <span>{lang === 'ar' ? 'بطولات وجوائز المدرب' : 'Manager Honours'}</span>
+            </h2>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setCoachTrophyTab('team')}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold border transition-all ${
+                  coachTrophyTab === 'team'
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-bg border-border text-muted hover:text-ink'
+                }`}
+              >
+                {lang === 'ar' ? 'جماعية' : 'Team'} ({(c.teamTrophies || c.trophies || []).length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setCoachTrophyTab('individual')}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold border transition-all ${
+                  coachTrophyTab === 'individual'
+                    ? 'bg-live text-[#0b0e14] border-live'
+                    : 'bg-bg border-border text-muted hover:text-ink'
+                }`}
+              >
+                {lang === 'ar' ? 'فردية' : 'Individual'} ({(c.individualAwards || []).length})
+              </button>
             </div>
-          )}
+          </div>
+
+          {(() => {
+            const activeList =
+              coachTrophyTab === 'team' ? c.teamTrophies || c.trophies || [] : c.individualAwards || [];
+            if (!activeList.length) {
+              return (
+                <p className="text-xs text-muted">
+                  {coachTrophyTab === 'team'
+                    ? lang === 'ar'
+                      ? 'لا توجد بطولات جماعية مسجلة بعد'
+                      : 'No team trophies recorded yet'
+                    : lang === 'ar'
+                    ? 'لا توجد جوائز فردية مسجلة بعد'
+                    : 'No individual awards recorded yet'}
+                </p>
+              );
+            }
+            return (
+              <div className="space-y-2 max-h-80 overflow-y-auto pe-1">
+                {activeList.map((tr: any, idx: number) => (
+                  <div key={idx} className="p-2.5 rounded-xl bg-bg border border-border text-xs">
+                    <div className="font-bold text-ink flex items-center gap-1.5">
+                      <i
+                        className={`fa-solid ${
+                          coachTrophyTab === 'individual' ? 'fa-medal text-amber-400' : 'fa-trophy text-live'
+                        } text-[10px] shrink-0`}
+                      />
+                      <span>{lang === 'ar' ? tr.nameAr : tr.nameEn}</span>
+                    </div>
+                    <div className="text-muted mt-0.5">
+                      {lang === 'ar' ? tr.clubAr : tr.clubEn}
+                      {tr.season ? (
+                        <>
+                          {' '}
+                          • <span className="text-live font-bold">{tr.season}</span>
+                        </>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

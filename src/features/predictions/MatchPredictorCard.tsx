@@ -183,6 +183,37 @@ export const MatchPredictorCard: React.FC<{ match: MatchItem }> = ({ match }) =>
         </div>
       </div>
 
+      {/* Over / Under 2.5 Goals Poll (365Scores Crowd Poll / ESPN Market Line!) */}
+      {match.overUnderPoll && (
+        <div className="space-y-2.5 pt-4 border-t border-border/70">
+          <div className="flex items-center justify-between text-xs">
+            <h4 className="font-extrabold text-ink flex items-center gap-2">
+              <i className="fa-solid fa-futbol text-primary" />
+              <span>{lang === 'ar' ? match.overUnderPoll.titleAr : match.overUnderPoll.titleEn}</span>
+            </h4>
+            {match.overUnderPoll.totalVotes > 0 && (
+              <span className="text-muted tabular-nums">
+                {match.overUnderPoll.totalVotes.toLocaleString()} {lang === 'ar' ? 'صوت' : 'votes'}
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 text-center tabular-nums">
+            <div className="p-3 rounded-xl bg-live/10 border border-live/30">
+              <div className="text-[11px] font-bold text-muted">{lang === 'ar' ? 'أكثر من 2.5 هدف' : 'Over 2.5 Goals'}</div>
+              <div className="text-lg font-black text-live">{match.overUnderPoll.overPct}%</div>
+            </div>
+            <div className="p-3 rounded-xl bg-primary/10 border border-primary/30">
+              <div className="text-[11px] font-bold text-muted">{lang === 'ar' ? 'أقل من 2.5 هدف' : 'Under 2.5 Goals'}</div>
+              <div className="text-lg font-black text-primary">{match.overUnderPoll.underPct}%</div>
+            </div>
+          </div>
+          <div className="h-2.5 rounded-full bg-bg overflow-hidden flex border border-border">
+            <div className="bg-live h-full" style={{ width: `${match.overUnderPoll.overPct}%` }} />
+            <div className="bg-primary h-full" style={{ width: `${match.overUnderPoll.underPct}%` }} />
+          </div>
+        </div>
+      )}
+
       {/* Exact Score Prediction Form (ONLY active before kickoff!) */}
       {!isLocked && (
         <div className="pt-4 border-t border-border/70 space-y-3">

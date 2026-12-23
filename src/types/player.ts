@@ -52,6 +52,7 @@ export interface PlayerProfile {
   fullNameEn: string;
   photoUrl: string;
   birthDate: string;
+  contractUntil?: string;
   heightCm: number;
   preferredFoot: string;
   position: 'GK' | 'DF' | 'MF' | 'FW';
@@ -78,6 +79,8 @@ export interface PlayerProfile {
     clubLogoUrl: string;
     season: string;
   }[];
+  teamTrophies?: any[];
+  individualAwards?: any[];
   transfers: {
     date: string;
     fromTeamAr: string;
@@ -95,5 +98,39 @@ export interface PlayerProfile {
     startDate: string;
     endDate: string;
     missedGames: number;
+  }[];
+  nationalCareer?: {
+    teamNameAr: string;
+    teamNameEn: string;
+    countryCode?: string;
+    debut?: string;
+    caps: number;
+    goals: number;
+  }[];
+  jerseyNumbers?: {
+    season: string;
+    clubNameAr: string;
+    clubNameEn: string;
+    clubLogoUrl?: string;
+    jerseyNumber: number;
+  }[];
+  recentMatches?: {
+    matchId?: string;
+    date: string;
+    competitionAr: string;
+    competitionEn: string;
+    homeNameAr: string;
+    homeNameEn: string;
+    homeLogoUrl?: string;
+    awayNameAr: string;
+    awayNameEn: string;
+    awayLogoUrl?: string;
+    scoreline: string;
+    minutes: number;
+    goals: number;
+    assists: number;
+    yellowCard?: boolean;
+    redCard?: boolean;
+    rating?: number;
   }[];
 }

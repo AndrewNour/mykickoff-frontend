@@ -449,6 +449,18 @@ export const PitchLineup: React.FC<{ match: MatchItem }> = ({ match }) => {
                   val: `${selectedPlayer.stat?.stats.dribblesWon ?? 0}/${selectedPlayer.stat?.stats.dribblesAttempted ?? 0}`,
                 },
                 { label: lang === 'ar' ? 'التدخلات / التصديات' : 'Tackles / Saves', val: selectedPlayer.position === 'GK' ? selectedPlayer.stat?.stats.saves ?? 0 : selectedPlayer.stat?.stats.tackles ?? 0 },
+                ...(selectedPlayer.stat?.stats.touches !== undefined
+                  ? [
+                      { label: lang === 'ar' ? 'اللمسات' : 'Touches', val: selectedPlayer.stat.stats.touches },
+                      { label: lang === 'ar' ? 'تمريرات للثلث الأخير' : 'Final 3rd Passes', val: selectedPlayer.stat.stats.passesFinalThird ?? 0 },
+                      { label: lang === 'ar' ? 'تمريرات طويلة' : 'Long Balls', val: selectedPlayer.stat.stats.longBalls ?? 0 },
+                      { label: lang === 'ar' ? 'استعادة الكرة' : 'Recoveries', val: selectedPlayer.stat.stats.recoveries ?? 0 },
+                      { label: lang === 'ar' ? 'تشتيت الكرات' : 'Clearances', val: selectedPlayer.stat.stats.clearances ?? 0 },
+                      selectedPlayer.position === 'GK'
+                        ? { label: lang === 'ar' ? 'أهداف متوقعة مُنعت' : 'xGOT Prevented', val: (selectedPlayer.stat.stats.xgotPrevented ?? 0).toFixed(2) }
+                        : { label: lang === 'ar' ? 'أخطاء حصل عليها' : 'Fouls Won', val: selectedPlayer.stat.stats.foulsWon ?? 0 },
+                    ]
+                  : []),
               ].map((item) => (
                 <div key={item.label} className="rounded-xl bg-bg border border-border/70 p-2.5 text-center">
                   <div className="text-base font-extrabold text-ink">{item.val}</div>

@@ -24,7 +24,7 @@ function formatEur(val: number): string {
   return `€${val}`;
 }
 
-type ProfileSection = 'stats' | 'trophies' | 'transfers' | 'market' | 'injuries';
+type ProfileSection = 'stats' | 'matches' | 'trophies' | 'national' | 'transfers' | 'jerseys' | 'market' | 'injuries';
 
 export const PlayerProfilePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -158,8 +158,8 @@ export const PlayerProfilePage: React.FC = () => {
               ))}
             </div>
 
-            {/* Core Bio Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 tabular-nums">
+            {/* Core Bio Strip (+ Contract Until!) */}
+            <div className={`grid grid-cols-2 ${player.contractUntil ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-3 pt-2 tabular-nums`}>
               <div className="rounded-2xl bg-bg border border-border p-3">
                 <div className="text-[11px] text-muted">{t('player.age')}</div>
                 <div className="text-base font-extrabold text-ink mt-0.5">
@@ -190,18 +190,29 @@ export const PlayerProfilePage: React.FC = () => {
                     : player.preferredFoot || 'Right'}
                 </div>
               </div>
+              {player.contractUntil && (
+                <div className="rounded-2xl bg-bg border border-primary/30 p-3">
+                  <div className="text-[11px] text-muted">{lang === 'ar' ? 'نهاية العقد' : 'Contract Until'}</div>
+                  <div className="text-base font-extrabold text-primary mt-0.5">
+                    {new Date(player.contractUntil).getFullYear() || String(player.contractUntil).slice(0, 10)}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Section Navigation Buttons (Keeps Player Profile Clean, Compact & Tabbed!) */}
+      {/* Section Navigation Buttons (Clean, Compact & Complete with National Career, Jersey Numbers & Recent Matches!) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {(
           [
             ['stats', lang === 'ar' ? 'إحصائيات الموسم' : 'Season Stats', 'fa-solid fa-chart-column', null],
+            ['matches', lang === 'ar' ? 'آخر المباريات' : 'Recent Matches', 'fa-solid fa-futbol', player.recentMatches?.length || 0],
             ['trophies', lang === 'ar' ? 'بطولات اللاعب' : 'Trophies & Awards', 'fa-solid fa-trophy', totalHonours],
+            ['national', lang === 'ar' ? 'المسيرة الدولية' : 'National Career', 'fa-solid fa-earth-africa', player.nationalCareer?.length || 0],
             ['transfers', lang === 'ar' ? 'سجل الانتقالات' : 'Transfers', 'fa-solid fa-right-left', player.transfers?.length || 0],
+            ['jerseys', lang === 'ar' ? 'تاريخ الأرقام' : 'Jersey Numbers', 'fa-solid fa-shirt', player.jerseyNumbers?.length || 0],
             ['market', lang === 'ar' ? 'القيمة السوقية' : 'Market Value', 'fa-solid fa-chart-line', null],
             ['injuries', lang === 'ar' ? 'سجل الإصابات' : 'Injuries', 'fa-solid fa-kit-medical', player.injuries?.length || 0],
           ] as [ProfileSection, string, string, number | null][]
@@ -331,11 +342,27 @@ export const PlayerProfilePage: React.FC = () => {
                     <i className="fa-solid fa-futbol text-live" />
                     {t('player.goals')}
                   </span>
-                  <div className="text-2xl font-black text-live mt-1">{stats.goals}</div>
-                  <div className="text-[11px] text-ink mt-1">
-                    {lang === 'ar' ? 'ركلات جزاء:' : 'Pens:'} <strong>{stats.penaltiesScored}</strong> •{' '}
-                    {lang === 'ar' ? 'مهدرة:' : 'Missed:'}{' '}
-                    <strong className="text-red-400">{stats.penaltiesMissed}</strong>
+                  <div className="text-2xl font-black text-live mt-1">{stats.goals ?? 0}</div>
+                  <div className="text-[11px] text-ink mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5">
+                    <span>
+                      {lang === 'ar' ? 'ركلات جزاء:' : 'Pens:'}{' '}
+                      <strong className="text-live">{stats.penaltiesScored ?? 0}</strong>
+                    </span>
+                    <span className="text-muted">•</span>
+                    <span>
+                      {lang === 'ar' ? 'مهدرة:' : 'Missed:'}{' '}
+                      <strong className="text-red-400">{stats.penaltiesMissed ?? 0}</strong>
+                    </span>
+                    {(stats.penaltiesScored ?? 0) + (stats.penaltiesMissed ?? 0) > 0 && (
+                      <span className="px-1.5 py-0.2 rounded bg-live/15 text-live text-[10px] font-black">
+                        {Math.round(
+                          ((stats.penaltiesScored ?? 0) /
+                            ((stats.penaltiesScored ?? 0) + (stats.penaltiesMissed ?? 0))) *
+                            100
+                        )}
+                        %
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -733,6 +760,163 @@ export const PlayerProfilePage: React.FC = () => {
                   </div>
                   <span className="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 font-bold tabular-nums shrink-0">
                     {inj.missedGames} {t('player.missedGames')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SECTION 6: RECENT MATCHES GAME LOG (Match-by-Match!) */}
+      {section === 'matches' && (
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+          <h2 className="text-base font-black text-ink flex items-center gap-2">
+            <i className="fa-solid fa-futbol text-live" />
+            <span>
+              {lang === 'ar' ? 'سجل آخر مباريات اللاعب' : 'Recent Match-by-Match Log'} ({player.recentMatches?.length || 0})
+            </span>
+          </h2>
+          {!player.recentMatches?.length ? (
+            <p className="text-xs text-muted py-8 text-center">
+              {lang === 'ar' ? 'لا توجد مباريات حديثة مسجلة حالياً' : 'No recent match log available yet'}
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {player.recentMatches.map((rm, idx) => {
+                const Inner = (
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-bg border border-border hover:border-primary transition-colors text-xs sm:text-sm">
+                    <div className="min-w-[85px] text-[11px] text-muted tabular-nums">
+                      <div>{rm.date ? new Date(rm.date).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB') : ''}</div>
+                      <div className="text-[10px] text-primary font-bold truncate max-w-[110px]">
+                        {lang === 'ar' ? rm.competitionAr : rm.competitionEn}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-center gap-2.5 flex-1 min-w-[210px]">
+                      <div className="inline-flex items-center gap-1.5 min-w-0">
+                        {rm.homeLogoUrl && <LogoImage src={rm.homeLogoUrl} alt={rm.homeNameEn} size={22} />}
+                        <span className="font-bold text-ink truncate max-w-[100px]">
+                          {lang === 'ar' ? rm.homeNameAr : rm.homeNameEn}
+                        </span>
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-lg bg-card border border-border font-black tabular-nums text-live">
+                        {rm.scoreline}
+                      </span>
+                      <div className="inline-flex items-center gap-1.5 min-w-0">
+                        {rm.awayLogoUrl && <LogoImage src={rm.awayLogoUrl} alt={rm.awayNameEn} size={22} />}
+                        <span className="font-bold text-ink truncate max-w-[100px]">
+                          {lang === 'ar' ? rm.awayNameAr : rm.awayNameEn}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0 tabular-nums">
+                      {rm.minutes > 0 && (
+                        <span className="px-2 py-0.5 rounded-md bg-card border border-border text-[11px] font-bold text-muted">
+                          {rm.minutes}'
+                        </span>
+                      )}
+                      {rm.goals > 0 && (
+                        <span className="inline-flex items-center gap-1 text-xs font-black text-live">
+                          <i className="fa-solid fa-futbol text-[10px]" />
+                          {rm.goals}
+                        </span>
+                      )}
+                      {rm.assists > 0 && (
+                        <span className="inline-flex items-center gap-1 text-xs font-black text-primary">
+                          <i className="fa-solid fa-shoe-prints text-[10px]" />
+                          {rm.assists}
+                        </span>
+                      )}
+                      {rm.yellowCard && <span className="w-2.5 h-3.5 rounded-[2px] bg-amber-400 inline-block" />}
+                      {rm.redCard && <span className="w-2.5 h-3.5 rounded-[2px] bg-red-500 inline-block" />}
+                      {rm.rating && <RatingBadge rating={rm.rating} size="sm" />}
+                    </div>
+                  </div>
+                );
+                return rm.matchId ? (
+                  <Link key={idx} to={`/matches/${rm.matchId}`} className="block">
+                    {Inner}
+                  </Link>
+                ) : (
+                  <div key={idx}>{Inner}</div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SECTION 7: NATIONAL TEAM CAREER */}
+      {section === 'national' && (
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+          <h2 className="text-base font-black text-ink flex items-center gap-2">
+            <i className="fa-solid fa-earth-africa text-live" />
+            <span>{lang === 'ar' ? 'المسيرة الدولية مع المنتخب' : 'International / National Team Career'}</span>
+          </h2>
+          {!player.nationalCareer?.length ? (
+            <p className="text-xs text-muted py-8 text-center">
+              {lang === 'ar' ? 'لم تُسجل مشاركات دولية رسمية مع المنتخب الأول بعد' : 'No official national team caps recorded yet'}
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 tabular-nums">
+              {player.nationalCareer.map((nc, i) => (
+                <div key={i} className="p-4 rounded-2xl bg-bg border border-border flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <CountryFlag code={nc.countryCode || player.nationalities?.[0]?.countryCode} name={nc.teamNameEn} size={26} />
+                    <div className="min-w-0">
+                      <div className="text-sm font-extrabold text-ink truncate">
+                        {lang === 'ar' ? nc.teamNameAr : nc.teamNameEn}
+                      </div>
+                      {nc.debut && (
+                        <div className="text-[11px] text-muted mt-0.5">
+                          {lang === 'ar' ? 'الفترة / الظهور:' : 'Period / Debut:'} {nc.debut}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0 text-center">
+                    <div className="px-3 py-1.5 rounded-xl bg-card border border-border">
+                      <div className="text-base font-black text-primary">{nc.caps}</div>
+                      <div className="text-[10px] text-muted">{lang === 'ar' ? 'مباراة' : 'Caps'}</div>
+                    </div>
+                    <div className="px-3 py-1.5 rounded-xl bg-live/10 border border-live/30">
+                      <div className="text-base font-black text-live">{nc.goals}</div>
+                      <div className="text-[10px] text-muted">{lang === 'ar' ? 'أهداف' : 'Goals'}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SECTION 8: JERSEY NUMBERS HISTORY */}
+      {section === 'jerseys' && (
+        <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+          <h2 className="text-base font-black text-ink flex items-center gap-2">
+            <i className="fa-solid fa-shirt text-primary" />
+            <span>{lang === 'ar' ? 'تاريخ أرقام القمصان عبر المسيرة' : 'Career Jersey Numbers History'}</span>
+          </h2>
+          {!player.jerseyNumbers?.length ? (
+            <p className="text-xs text-muted py-8 text-center">
+              {lang === 'ar' ? 'لا يوجد سجل لأرقام القمصان السابقة' : 'No historical shirt numbers available'}
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 tabular-nums">
+              {player.jerseyNumbers.map((jn, i) => (
+                <div key={i} className="p-3.5 rounded-2xl bg-bg border border-border flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {jn.clubLogoUrl && <LogoImage src={jn.clubLogoUrl} alt={jn.clubNameEn} size={26} />}
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-extrabold text-ink truncate">
+                        {lang === 'ar' ? jn.clubNameAr : jn.clubNameEn}
+                      </div>
+                      <div className="text-[11px] text-muted">{jn.season}</div>
+                    </div>
+                  </div>
+                  <span className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/40 text-primary font-black text-base flex items-center justify-center shrink-0">
+                    #{jn.jerseyNumber}
                   </span>
                 </div>
               ))}

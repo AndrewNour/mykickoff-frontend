@@ -494,6 +494,122 @@ export const MatchDetailsPage: React.FC = () => {
             </div>
           )}
 
+          {/* Actual Effective Play Time (365Scores Ball-in-Play Bar!) */}
+          {match.actualPlayTime && (
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
+                  <i className="fa-solid fa-stopwatch text-live" />
+                  <span>{lang === 'ar' ? match.actualPlayTime.titleAr : match.actualPlayTime.titleEn}</span>
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-live/15 text-live text-xs font-black tabular-nums">
+                  {match.actualPlayTime.activePct}%
+                </span>
+              </div>
+              <div className="h-3 rounded-full bg-bg overflow-hidden border border-border">
+                <div
+                  className="h-full bg-gradient-to-r from-primary to-live rounded-full transition-all"
+                  style={{ width: `${match.actualPlayTime.activePct}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-xs text-muted font-bold tabular-nums">
+                <span>{match.actualPlayTime.actualLabelAr}</span>
+                <span>{match.actualPlayTime.totalLabelAr}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Pre-Match Facts & Live Trends */}
+          {(match.preMatchFacts?.length || 0) > 0 && (
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
+                <i className="fa-solid fa-chart-line text-primary" />
+                <span>{lang === 'ar' ? 'أرقام وحقائق المباراة' : 'Match Facts & Trends'}</span>
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {match.preMatchFacts!.map((fact, idx) => (
+                  <div key={idx} className="p-3 rounded-xl bg-bg border border-border flex items-start gap-2.5 text-xs">
+                    <i className={`${fact.icon} text-live mt-0.5 shrink-0`} />
+                    <span className="text-ink font-semibold leading-relaxed">
+                      {lang === 'ar' ? fact.textAr : fact.textEn}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Key Leaders / Top Performers Showdown */}
+          {(match.keyLeaders?.length || 0) > 0 && (
+            <div className="rounded-2xl border border-border bg-card p-5 space-y-4">
+              <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
+                <i className="fa-solid fa-bolt text-amber-400" />
+                <span>{lang === 'ar' ? 'مقارنة نجوم الفريقين' : 'Key Players Showdown'}</span>
+              </h3>
+              <div className="space-y-3">
+                {match.keyLeaders!.map((row, idx) => (
+                  <div key={idx} className="p-3.5 rounded-2xl bg-bg border border-border space-y-2">
+                    <div className="text-center text-[11px] font-extrabold text-primary">
+                      {lang === 'ar' ? row.categoryAr : row.categoryEn}
+                    </div>
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                      <Link
+                        to={row.homePlayer.playerId ? `/players/${row.homePlayer.playerId}` : '#'}
+                        className="flex items-center gap-2.5 hover:text-primary transition-colors min-w-0"
+                      >
+                        <LogoImage src={row.homePlayer.photoUrl} alt={row.homePlayer.nameEn} size={38} rounded />
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-ink truncate">
+                            {lang === 'ar' ? row.homePlayer.nameAr : row.homePlayer.nameEn}
+                          </div>
+                          <div className="text-xs font-black text-primary tabular-nums">{row.homePlayer.statValue}</div>
+                        </div>
+                      </Link>
+                      <span className="text-[10px] font-black text-muted">VS</span>
+                      <Link
+                        to={row.awayPlayer.playerId ? `/players/${row.awayPlayer.playerId}` : '#'}
+                        className="flex items-center justify-end gap-2.5 hover:text-live transition-colors min-w-0 text-end"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-ink truncate">
+                            {lang === 'ar' ? row.awayPlayer.nameAr : row.awayPlayer.nameEn}
+                          </div>
+                          <div className="text-xs font-black text-live tabular-nums">{row.awayPlayer.statValue}</div>
+                        </div>
+                        <LogoImage src={row.awayPlayer.photoUrl} alt={row.awayPlayer.nameEn} size={38} rounded />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Official Match Recap Article (ESPN Match Report!) */}
+          {match.matchRecap && (
+            <div className="rounded-2xl border border-primary/30 bg-card p-5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-extrabold text-ink flex items-center gap-2">
+                  <i className="fa-solid fa-newspaper text-primary" />
+                  <span>{lang === 'ar' ? 'التقرير الصحفي للمباراة' : 'Official Match Recap'}</span>
+                </h3>
+                {match.matchRecap.articleId && (
+                  <Link
+                    to={`/news/${encodeURIComponent(match.matchRecap.articleId)}`}
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>{lang === 'ar' ? 'اقرأ التقرير كاملاً' : 'Read Full Report'}</span>
+                    <i className="fa-solid fa-arrow-up-right-from-square text-[10px]" />
+                  </Link>
+                )}
+              </div>
+              <div className="text-sm font-black text-ink">{match.matchRecap.headline}</div>
+              {match.matchRecap.description && (
+                <p className="text-xs text-muted leading-relaxed">{match.matchRecap.description}</p>
+              )}
+            </div>
+          )}
+
           {/* Structured Match Information Table */}
           <div className="rounded-2xl border border-border bg-card overflow-hidden">
             <div className="px-5 py-3.5 border-b border-border bg-bg/60">

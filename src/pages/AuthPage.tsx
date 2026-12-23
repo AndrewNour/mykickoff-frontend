@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { api } from '../services/api';
@@ -6,11 +6,14 @@ import { useAuthStore } from '../store/useAuthStore';
 import { usePrefsStore } from '../store/usePrefsStore';
 import { MkLogo } from '../components/common/MkLogo';
 
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+
 export const AuthPage: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { setSession } = useAuthStore();
   const { lang, hydrateFromUser } = usePrefsStore();
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
@@ -38,22 +41,62 @@ export const AuthPage: React.FC = () => {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      const { data } = await api.post('/auth/google', {
-        demoEmail: email.includes('@') ? email : 'andrew@mykickoff.com',
-        demoName: name || 'andrew',
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID) return;
+    const initGsi = () => {
+      const g = (window as any).google?.accounts?.id;
+      if (!g || !googleBtnRef.current) return;
+      g.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (response: { credential?: string }) => {
+          if (!response?.credential) return;
+          setError('');
+          setLoading(true);
+          try {
+            const { data } = await api.post('/auth/google', { credential: response.credential });
+            setSession(data.user, data.accessToken, data.refreshToken);
+            if (data.user?.preferences) hydrateFromUser(data.user.preferences);
+            navigate('/');
+          } catch (err: any) {
+            setError(err.response?.data?.error || (lang === 'ar' ? 'فشل تسجيل الدخول عبر Google' : 'Google sign-in failed'));
+          } finally {
+            setLoading(false);
+          }
+        },
       });
-      setSession(data.user, data.accessToken, data.refreshToken);
-      if (data.user?.preferences) hydrateFromUser(data.user.preferences);
-      navigate('/');
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Google sign-in failed');
-    } finally {
-      setLoading(false);
+      googleBtnRef.current.innerHTML = '';
+      g.renderButton(googleBtnRef.current, {
+        theme: 'filled_black',
+        size: 'large',
+        width: 340,
+        shape: 'pill',
+        text: 'signin_with',
+      });
+    };
+
+    if ((window as any).google?.accounts?.id) {
+      initGsi();
+      return;
     }
+    const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (existing) {
+      existing.addEventListener('load', initGsi);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = initGsi;
+    document.head.appendChild(script);
+  }, [lang, navigate, setSession, hydrateFromUser]);
+
+  const handleGoogleUnconfiguredClick = () => {
+    setError(
+      lang === 'ar'
+        ? 'لتفعيل تسجيل الدخول الحقيقي بحساب Gmail، أضف Google OAuth Client ID في متغيرات البيئة على Vercel (VITE_GOOGLE_CLIENT_ID في الفرونت و GOOGLE_CLIENT_ID في الباك). يمكنك حالياً إنشاء حسابك الخاص بأي بريد إلكتروني وكلمة مرور من الأعلى.'
+        : 'To enable real Google Sign-In, add your Google OAuth Client ID (VITE_GOOGLE_CLIENT_ID & GOOGLE_CLIENT_ID) in Vercel Environment Variables. You can register or sign in with your own email & password above.'
+    );
   };
 
   return (
@@ -141,15 +184,21 @@ export const AuthPage: React.FC = () => {
           </button>
         </form>
 
-        <button
-          type="button"
-          onClick={handleGoogleLogin}
-          disabled={loading}
-          className="w-full py-2.5 rounded-xl border border-border bg-bg hover:bg-cardHover text-xs font-extrabold text-ink transition-colors flex items-center justify-center gap-2"
-        >
-          <i className="fa-brands fa-google text-sm text-primary" />
-          <span>{t('auth.googleLogin')}</span>
-        </button>
+        {GOOGLE_CLIENT_ID ? (
+          <div className="flex justify-center">
+            <div ref={googleBtnRef} />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleGoogleUnconfiguredClick}
+            disabled={loading}
+            className="w-full py-2.5 rounded-xl border border-border bg-bg hover:bg-cardHover text-xs font-extrabold text-ink transition-colors flex items-center justify-center gap-2"
+          >
+            <i className="fa-brands fa-google text-sm text-primary" />
+            <span>{t('auth.googleLogin')}</span>
+          </button>
+        )}
 
         <div className="text-center pt-2 border-t border-border">
           <button
