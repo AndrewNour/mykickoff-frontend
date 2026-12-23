@@ -18,7 +18,7 @@ export const LogoImage: React.FC<LogoImageProps> = React.memo(
       if (!src) return '';
       if (src.startsWith('/api/')) {
         const sep = src.includes('?') ? '&' : '?';
-        const busted = src.startsWith('/api/media/player-photo') && !src.includes('v=9') ? `${src}${sep}v=9` : src;
+        const busted = src.startsWith('/api/media/player-photo') && !src.includes('v=10') ? `${src}${sep}v=10` : src;
         return `${BACKEND_ORIGIN}${busted}`;
       }
       if (src.startsWith('http') || src.startsWith('/')) return src;
